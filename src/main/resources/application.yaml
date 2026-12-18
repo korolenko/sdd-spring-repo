@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: ${TASKS_DB_URL:jdbc:postgresql://localhost:5432/tasks}
+    username: ${TASKS_DB_USERNAME:tasks}
+    password: ${TASKS_DB_PASSWORD:tasks}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+    serialization:
+      write-dates-as-timestamps: false

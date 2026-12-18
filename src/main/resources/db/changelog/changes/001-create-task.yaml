@@ -1,0 +1,40 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-task
+      author: sdd
+      changes:
+        - sql:
+            sql: CREATE TYPE task_status AS ENUM ('NEW', 'IN_PROGRESS', 'DONE', 'CANCELLED')
+        - sql:
+            sql: CREATE TYPE task_priority AS ENUM ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL')
+        - sql:
+            sql: >
+              CREATE TABLE task (
+                id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+                title varchar(255) NOT NULL,
+                description text,
+                status task_status NOT NULL,
+                priority task_priority NOT NULL,
+                due_date timestamptz,
+                created_at timestamptz NOT NULL,
+                updated_at timestamptz NOT NULL
+              )
+        - sql:
+            sql: CREATE INDEX idx_task_status ON task (status)
+        - sql:
+            sql: CREATE INDEX idx_task_priority ON task (priority)
+        - sql:
+            sql: CREATE INDEX idx_task_due_date ON task (due_date)
+      rollback:
+        - sql:
+            sql: DROP INDEX IF EXISTS idx_task_due_date
+        - sql:
+            sql: DROP INDEX IF EXISTS idx_task_priority
+        - sql:
+            sql: DROP INDEX IF EXISTS idx_task_status
+        - sql:
+            sql: DROP TABLE IF EXISTS task
+        - sql:
+            sql: DROP TYPE IF EXISTS task_status
+        - sql:
+            sql: DROP TYPE IF EXISTS task_priority
