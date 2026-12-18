@@ -13,12 +13,16 @@ CRUD REST API для задач. Схема базы создаётся Liquibas
 
 ## Запуск
 
-Нужны JDK 17 или новее, Maven и Docker.
+Нужны JDK 17 или новее, Maven и Docker. `docker` должен быть в `PATH`.
 
 ```powershell
 docker compose up -d
+docker compose ps
+docker exec sdd-spring-repo-postgres-1 pg_isready -U tasks -d tasks
 mvn spring-boot:run
 ```
+
+`docker compose up -d` поднимает PostgreSQL 14 из `docker-compose.yml`. Контейнер называется `sdd-spring-repo-postgres-1`, порт `5432`. `pg_isready` отвечает `accepting connections`, когда база готова принимать подключения. После этого запускается сервис.
 
 Сервис слушает `http://localhost:8080`.
 
@@ -26,6 +30,36 @@ mvn spring-boot:run
 - OpenAPI: `http://localhost:8080/v3/api-docs`
 
 Локальная база: `localhost:5432`, имя базы, пользователь и пароль — `tasks`. Для другого окружения задайте `TASKS_DB_URL`, `TASKS_DB_USERNAME` и `TASKS_DB_PASSWORD`.
+
+## Docker
+
+Образ и учётные данные заданы в `docker-compose.yml`: `postgres:14`, база `tasks`, пользователь `tasks`, пароль `tasks`.
+
+Поднять базу и проверить, что она слушает порт:
+
+```powershell
+docker compose up -d
+docker compose ps
+docker exec sdd-spring-repo-postgres-1 pg_isready -U tasks -d tasks
+```
+
+Посмотреть строки, которые сервис записал в таблицу `task`:
+
+```powershell
+docker exec sdd-spring-repo-postgres-1 psql -U tasks -d tasks -c "SELECT id, title, status::text, priority::text, due_date, created_at FROM task ORDER BY created_at;"
+```
+
+Логи контейнера базы:
+
+```powershell
+docker logs -f sdd-spring-repo-postgres-1
+```
+
+Остановить и удалить контейнер вместе с сетью Compose:
+
+```powershell
+docker compose down
+```
 
 ## API
 
